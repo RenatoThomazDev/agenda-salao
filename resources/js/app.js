@@ -33,4 +33,20 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
+// "Voltar ao portfólio": devolve a página de onde a pessoa saiu e o tema em uso, guardados pelo script do layout.
+document.querySelector('[data-portfolio]')?.addEventListener('click', ({ currentTarget: link }) => {
+    const url = new URL(link.href);
+    const back = new URLSearchParams({ de: 'agenda' });
+    if (link.dataset.portfolio) back.set(link.dataset.portfolio, '1');
+    try {
+        url.pathname = sessionStorage.getItem('volta') ?? '/';
+        const theme = localStorage.getItem('tema');
+        if (theme) back.set('tema', theme);
+    } catch {
+        // Navegador sem armazenamento: volta para a página inicial do portfólio.
+    }
+    url.hash = back;
+    link.href = url;
+});
+
 Alpine.start();

@@ -118,6 +118,14 @@ it('conta o limite de pedidos por visitante só com o cabeçalho configurado', f
         ->assertHeader('X-RateLimit-Remaining', $remaining);
 })->with([['CF-Connecting-IP', 119], [null, 118]]);
 
+it('leva de volta ao portfólio configurado, marcando a tela inicial', function () {
+    $this->withoutVite();
+    config(['demo.portfolio' => 'https://portfolio.test']);
+
+    $this->get(route('booking.create'))->assertSee('href="https://portfolio.test/#projetos" data-portfolio="inicio"', false);
+    $this->get('/painel/entrar')->assertSee('href="https://portfolio.test/#projetos" data-portfolio=""', false);
+});
+
 it('explica em português o link que não existe mais', function () {
     $this->withoutVite();
     $this->get('/agendamento/'.str_repeat('x', 40))->assertNotFound()->assertSee('Página não encontrada');

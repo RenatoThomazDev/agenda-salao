@@ -9,4 +9,7 @@ return [
     // Público de propósito: é o acesso de quem visita a demonstração.
     'email' => 'demo@studiolume.test',
     'password' => 'demonstracao',
+
+    // Para onde leva o "Voltar ao portfólio".
+    'portfolio' => env('PORTFOLIO_URL', 'https://renatothomaz.dev.br'),
 ];

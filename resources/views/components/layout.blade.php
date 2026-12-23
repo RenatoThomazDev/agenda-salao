@@ -13,15 +13,22 @@
         <meta name="robots" content="noindex">
         <meta name="referrer" content="same-origin">
     @endif
+    {{-- Quem vem do portfólio traz no endereço o tema e a página de onde saiu (#volta=/projetos/agenda&tema=dark), porque
+         um site não lê o que o outro guarda no navegador. O portfólio usa isso na animação de ida e volta. --}}
+    <script>(function(){var h=new URLSearchParams(location.hash.slice(1)),v=h.get('volta'),t=h.get('tema');if(!v)return;try{if(t==='light'||t==='dark')localStorage.setItem('tema',t);else if(t==='sistema')localStorage.removeItem('tema');if(/^\/((projetos|servicos|para)\/[a-z-]+)?$/.test(v))sessionStorage.setItem('volta',v)}catch(e){}history.replaceState(null,'',location.pathname+location.search)})()</script>
     {{-- Antes do CSS, para a página não piscar no tema errado. --}}
     <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    {{-- As fontes vêm junto com o CSS, em vez de depois dele: a página já abre com a letra certa. --}}
+    @foreach (['bricolage-grotesque', 'dm-sans'] as $font)
+        <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset("node_modules/@fontsource-variable/{$font}/files/{$font}-latin-wght-normal.woff2") }}" crossorigin>
+    @endforeach
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <div class="bg-bar text-sm text-[#f3e9ef]">
         <div class="wrap flex flex-wrap justify-between gap-x-4 py-2">
             <span>Demonstração. Salão e dados fictícios.</span>
-            <a class="underline underline-offset-3" href="https://renatothomaz.dev.br">Ver o portfólio</a>
+            <a class="underline underline-offset-3" href="{{ config('demo.portfolio') }}/#projetos" data-portfolio="{{ request()->routeIs('booking.create') ? 'inicio' : '' }}">Voltar ao portfólio</a>
         </div>
     </div>
 
