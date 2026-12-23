@@ -12,10 +12,12 @@ class ResetDemo extends Command
 
     protected $description = 'Apaga tudo e recria os dados fictícios (só com DEMO_MODE=true)';
 
-    /** Das tabelas que dependem para as de que elas dependem. */
+    /**
+     * Das tabelas que dependem para as de que elas dependem. O usuário fica: apagá-lo derrubaria quem está no painel.
+     */
     private const TABLES = [
         'messages', 'appointment_service', 'appointments', 'time_off', 'work_hours', 'professional_service',
-        'professionals', 'services', 'users',
+        'professionals', 'services',
     ];
 
     public function handle(): int

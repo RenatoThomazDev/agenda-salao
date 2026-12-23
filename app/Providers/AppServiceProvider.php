@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
         // e quem olhasse 10 horários ficaria sem poder marcar.
         RateLimiter::for('slots', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('changes', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('panel', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

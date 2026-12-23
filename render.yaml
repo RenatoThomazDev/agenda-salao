@@ -1,0 +1,53 @@
+# Demonstração no plano grátis do Render: um container só, com site, fila e agendador.
+# O banco some quando o site dorme (15 minutos sem visita) e é recriado ao acordar. Por isso, serve só para a demo.
+services:
+  - type: web
+    name: agenda-salao
+    runtime: docker
+    plan: free
+    # A mais perto do Brasil, entre as que existem.
+    region: virginia
+    dockerfilePath: ./Dockerfile.prod
+    dockerCommand: entrypoint tudo
+    healthCheckPath: /up
+    # Só publica se os testes do GitHub passarem.
+    autoDeployTrigger: checksPass
+    domains:
+      - agenda.renatothomaz.dev.br
+    envVars:
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        value: https://agenda.renatothomaz.dev.br
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: DEMO_MODE
+        value: "true"
+      - key: APP_NAME
+        value: Studio Lume
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: pt_BR
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /dados/database.sqlite
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: MAIL_MAILER
+        value: log
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning

@@ -57,8 +57,8 @@ Ao gravar, a checagem é refeita dentro de uma transação com trava, para duas 
 
 ## Demo online
 
-- Servidor com Docker; subdomínio `agenda` no Registro.br apontando para ele.
-- Dados fictícios recriados todo dia de madrugada (comando agendado).
+- Plano grátis do Render, com Docker; subdomínio `agenda` no Registro.br apontando para ele.
+- Dados fictícios recriados de hora em hora (comando agendado), e nomes públicos travados.
 - Login do painel com usuário de demonstração exibido na tela.
 - Faixa fixa: "Demonstração. Dados fictícios."
 

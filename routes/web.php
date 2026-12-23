@@ -29,7 +29,7 @@ Route::prefix('/painel')->name('panel.')->group(function () {
         Route::post('/entrar', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     });
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'throttle:panel'])->group(function () {
         Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', [AgendaController::class, 'show'])->name('agenda');
         Route::patch('/agendamentos/{appointment}', [AgendaController::class, 'update'])->name('appointments.update');

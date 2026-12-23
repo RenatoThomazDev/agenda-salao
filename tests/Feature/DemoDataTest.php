@@ -3,6 +3,7 @@
 use App\Models\Appointment;
 use App\Models\Professional;
 use App\Models\Service;
+use App\Models\User;
 use App\Services\Availability;
 use Carbon\CarbonImmutable;
 
@@ -65,6 +66,53 @@ it('recria os dados só no modo demonstração', function () {
     expect(Appointment::where('token', $kept)->exists())->toBeFalse()
         ->and(Appointment::count())->toBe($total)
         ->and(Service::count())->toBe(8);
+});
+
+it('recria os dados sem derrubar quem está no painel', function () {
+    config(['demo.enabled' => true]);
+    $this->withoutVite();
+    $this->post(route('panel.login.store'), ['email' => config('demo.email'), 'password' => config('demo.password')]);
+
+    $this->artisan('demo:reset')->assertSuccessful();
+    auth()->forgetGuards();
+
+    $this->get(route('panel.agenda'))->assertOk();
+    expect(User::count())->toBe(1);
+});
+
+it('não deixa o visitante escrever na página pública', function () {
+    config(['demo.enabled' => true]);
+    $this->withoutVite();
+    $this->actingAs(User::sole());
+    $service = Service::first();
+    $ana = Professional::first();
+
+    $this->put(route('panel.services.update', $service), [
+        'name' => 'Texto do visitante', 'category' => 'Outro texto', 'duration_minutes' => 30, 'price' => '99', 'active' => 1,
+    ])->assertSessionHasNoErrors();
+    $this->post(route('panel.services.store'), ['name' => 'Texto do visitante'])->assertForbidden()->assertSee('ficam desligados');
+    $this->put(route('panel.professionals.update', $ana), ['name' => 'Texto do visitante', 'active' => 1])->assertRedirect();
+    $this->post(route('panel.professionals.store'), ['name' => 'Texto do visitante'])->assertForbidden();
+
+    expect($service->refresh()->only(['name', 'category', 'price_cents']))
+        ->toBe(['name' => 'Corte feminino', 'category' => 'Cabelo', 'price_cents' => 9900])
+        ->and($ana->refresh()->name)->toBe('Ana')
+        ->and(Service::count())->toBe(8)
+        ->and(Professional::count())->toBe(3);
+    $this->get(route('panel.services.create'))->assertSee('é só para ver');
+});
+
+it('gera endereços https atrás de outro servidor só quando confia nele', function (?string $proxies, string $scheme) {
+    config(['trustedproxy.proxies' => $proxies]);
+    $this->withoutVite();
+
+    $this->get('http://agenda.test/painel', ['X-Forwarded-Proto' => 'https'])
+        ->assertRedirect("{$scheme}://agenda.test/painel/entrar");
+})->with([['*', 'https'], [null, 'http']]);
+
+it('explica em português o link que não existe mais', function () {
+    $this->withoutVite();
+    $this->get('/agendamento/'.str_repeat('x', 40))->assertNotFound()->assertSee('Página não encontrada');
 });
 
 it('guarda o preço combinado mesmo se o serviço mudar depois', function () {

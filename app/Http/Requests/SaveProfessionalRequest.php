@@ -10,6 +10,19 @@ use Illuminate\Validation\Validator;
 /** Cada dia vem com "open" e até dois períodos. O segundo é opcional: o intervalo é o espaço entre eles. */
 class SaveProfessionalRequest extends FormRequest
 {
+    /** Na demonstração, o nome iria para a página pública: veja SaveServiceRequest. */
+    public function authorize(): bool
+    {
+        return ! config('demo.enabled') || $this->route('professional') !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (config('demo.enabled')) {
+            $this->merge($this->route('professional')?->only(['name']) ?? []);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

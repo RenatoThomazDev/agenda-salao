@@ -11,6 +11,19 @@ class SaveServiceRequest extends FormRequest
 {
     private const MAX_CENTS = 1_000_000;
 
+    /** Na demonstração, o que o visitante digitasse aqui iria para a página pública: sem nomes novos. */
+    public function authorize(): bool
+    {
+        return ! config('demo.enabled') || $this->route('service') !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (config('demo.enabled')) {
+            $this->merge($this->route('service')?->only(['name', 'category']) ?? []);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

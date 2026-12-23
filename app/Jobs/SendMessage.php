@@ -19,7 +19,7 @@ class SendMessage implements ShouldQueue
     /** @var list<int> segundos entre as tentativas: dá tempo de um serviço externo voltar */
     public array $backoff = [10, 60, 300];
 
-    /** A demonstração apaga tudo de madrugada, e pode haver job na fila de uma mensagem que não existe mais. */
+    /** A demonstração apaga tudo de hora em hora, e pode haver job na fila de uma mensagem que não existe mais. */
     public bool $deleteWhenMissingModels = true;
 
     public function __construct(public Message $message) {}

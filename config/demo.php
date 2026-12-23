@@ -1,8 +1,9 @@
 <?php
 
 return [
-    // Liga a recriação diária dos dados fictícios, que apaga todos os agendamentos. Também mostra o usuário abaixo na
-    // tela de login e esconde parte dos celulares no painel. Num salão de verdade, fica desligado.
+    // Para o painel aberto a qualquer visitante. Recria os dados fictícios de hora em hora, apagando todos os
+    // agendamentos, mostra o usuário abaixo na tela de login, esconde parte dos celulares e não deixa mudar os nomes que
+    // aparecem na página pública. Num salão de verdade, fica desligado.
     'enabled' => (bool) env('DEMO_MODE', false),
 
     // Público de propósito: é o acesso de quem visita a demonstração.

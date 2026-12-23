@@ -28,11 +28,10 @@ class DatabaseSeeder extends Seeder
     {
         // Usuário público de demonstração: a senha aparece na tela de login. Não usar num salão de verdade.
         // Sem factory: ela depende do Faker, que não é instalado em produção.
-        User::create([
-            'name' => 'Recepção',
-            'email' => config('demo.email'),
-            'password' => config('demo.password'),
-        ]);
+        User::firstOrCreate(
+            ['email' => config('demo.email')],
+            ['name' => 'Recepção', 'password' => config('demo.password')],
+        );
 
         $services = $this->services();
         $professionals = $this->professionals($services);

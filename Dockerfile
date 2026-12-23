@@ -1,4 +1,4 @@
-# Ambiente de desenvolvimento. A imagem de produção entra na etapa de publicação da demo.
+# Ambiente de desenvolvimento. A imagem de produção é o Dockerfile.prod.
 FROM php:8.4-cli-alpine
 
 # pcntl: deixa o worker da fila encerrar o job atual antes de parar.

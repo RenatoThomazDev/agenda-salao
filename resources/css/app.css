@@ -101,6 +101,10 @@
         @apply bg-brand text-on-brand hover:bg-brand-2;
     }
 
+    .btn:disabled {
+        @apply cursor-not-allowed opacity-45;
+    }
+
     .btn-secondary {
         @apply border-line-2 text-ink hover:border-brand hover:text-brand;
     }

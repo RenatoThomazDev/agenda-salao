@@ -48,7 +48,7 @@ Projeto pessoal. O Studio Lume é um salão fictício, e todos os nomes e telefo
 
 ## Tecnologias
 
-PHP 8.4, Laravel 12, Blade, Alpine.js, Tailwind CSS 4, SQLite, Pest e Docker.
+PHP 8.4, Laravel 12, Blade, Alpine.js, Tailwind CSS 4, SQLite, Pest e Docker, com FrankenPHP na produção.
 
 ## Rodar
 
@@ -67,7 +67,8 @@ docker compose up -d
 O site abre em http://localhost:8020 e o painel em http://localhost:8020/painel, com o login de demonstração já preenchido.
 
 - **Recriar os dados fictícios:** `docker compose exec app php artisan demo:reset`. Evite `migrate:fresh` com os containers no ar: ele esvazia o arquivo do SQLite que os outros processos estão usando, e o banco trava.
-- **Usar de verdade:** troque para `DEMO_MODE=false`. Ligado, ele apaga e recria tudo toda madrugada e mostra a senha na tela de login.
+- **Usar de verdade:** troque para `DEMO_MODE=false`. Ligado, ele apaga e recria tudo de hora em hora, mostra a senha na tela de login e trava os nomes que aparecem na página pública.
+- **Publicar:** o passo a passo para o Render (grátis, só para a demonstração) e para um servidor próprio está em [docs/publicar.md](docs/publicar.md).
 - **Outro usuário no Linux:** se o seu não for o 1000, defina `HOST_UID` e `HOST_GID` no `.env`.
 
 ## Testes
@@ -82,7 +83,7 @@ Usam um SQLite em memória e não mexem no banco local. O GitHub Actions roda os
 
 - O envio do lembrete é simulado e aparece só no painel. Para usar um serviço real, basta outra classe com o contrato [MessageChannel](app/Contracts/MessageChannel.php).
 - A trava foi testada em SQLite. O código usa `lockForUpdate`, que vale para MySQL e PostgreSQL, mas o teste de disputa ainda não rodou neles.
-- O `Dockerfile` é de desenvolvimento.
+- Não há tela para criar usuários do painel nem backup automático do banco.
 
 O que entrou no escopo e o que ficou para depois está em [PLANO.md](PLANO.md).
 

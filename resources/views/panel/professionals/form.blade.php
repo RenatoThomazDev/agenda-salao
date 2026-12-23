@@ -2,6 +2,7 @@
 
 @php
     $title = $professional->exists ? "Editar {$professional->name}" : 'Nova pessoa na equipe';
+    $locked = config('demo.enabled');
     $active = old() ? (bool) old('active') : $professional->active;
 @endphp
 
@@ -13,13 +14,16 @@
         @if ($professional->exists)
             @method('put')
         @endif
+        @if ($locked)
+            <x-demo-lock :creating="! $professional->exists">o nome não muda. Serviços e expediente, sim.</x-demo-lock>
+        @endif
 
         <x-panel-conflicts>Nada foi salvo: já tem gente marcada que ficaria sem atendimento. Resolva antes com a cliente:</x-panel-conflicts>
 
         <div class="grid gap-4">
             <div>
                 <label class="mb-1.5 block font-semibold" for="name">Nome</label>
-                <input class="field" id="name" name="name" value="{{ old('name', $professional->name) }}" maxlength="40" required @error('name') aria-invalid="true" @enderror>
+                <input class="field" id="name" name="name" value="{{ old('name', $professional->name) }}" maxlength="40" required @readonly($locked) @error('name') aria-invalid="true" @enderror>
                 @error('name') <p class="error" role="alert">{{ $message }}</p> @enderror
             </div>
             <label class="flex min-h-11 cursor-pointer items-center gap-3">
@@ -87,7 +91,7 @@
         </fieldset>
 
         <div class="flex flex-wrap gap-3">
-            <button class="btn btn-primary" type="submit">{{ $professional->exists ? 'Salvar alterações' : 'Cadastrar' }}</button>
+            <button class="btn btn-primary" type="submit" @disabled($locked && ! $professional->exists)>{{ $professional->exists ? 'Salvar alterações' : 'Cadastrar' }}</button>
             <a class="btn btn-secondary" href="{{ route('panel.professionals.index') }}">Voltar sem salvar</a>
         </div>
     </form>

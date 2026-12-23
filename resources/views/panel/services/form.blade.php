@@ -2,7 +2,8 @@
     $title = $service->exists ? "Editar {$service->name}" : 'Novo serviço';
     $price = $service->exists ? number_format($service->price_cents / 100, 2, ',', '.') : '';
     // Depois de um erro, vale o que veio no envio: caixa desmarcada não vem, e não pode voltar marcada.
-    $checked = fn (string $field) => old() ? (bool) old($field) : (bool) $service->$field;
+    $locked = config('demo.enabled');
+    $checked = fn(string $field) => old() ? (bool) old($field) : (bool) $service->$field;
 @endphp
 
 <x-panel-layout :title="$title">
@@ -13,16 +14,19 @@
         @if ($service->exists)
             @method('put')
         @endif
+        @if ($locked)
+            <x-demo-lock :creating="! $service->exists">o nome e a categoria não mudam. Preço, duração e o resto, sim.</x-demo-lock>
+        @endif
 
         <div>
             <label class="mb-1.5 block font-semibold" for="name">Nome</label>
-            <input class="field" id="name" name="name" value="{{ old('name', $service->name) }}" maxlength="60" required @error('name') aria-invalid="true" @enderror>
+            <input class="field" id="name" name="name" value="{{ old('name', $service->name) }}" maxlength="60" required @readonly($locked)@error('name') aria-invalid="true" @enderror>
             @error('name') <p class="error" role="alert">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="mb-1.5 block font-semibold" for="category">Categoria</label>
-            <input class="field" id="category" name="category" value="{{ old('category', $service->category) }}" list="categories" maxlength="40" required aria-describedby="category-hint" @error('category') aria-invalid="true" @enderror>
+            <input class="field" id="category" name="category" value="{{ old('category', $service->category) }}" list="categories" maxlength="40" required @readonly($locked) aria-describedby="category-hint" @error('category') aria-invalid="true" @enderror>
             <datalist id="categories">
                 @foreach ($categories as $category)
                     <option value="{{ $category }}"></option>
@@ -56,7 +60,7 @@
         </label>
 
         <div class="flex flex-wrap gap-3">
-            <button class="btn btn-primary" type="submit">{{ $service->exists ? 'Salvar alterações' : 'Cadastrar serviço' }}</button>
+            <button class="btn btn-primary" type="submit" @disabled($locked && ! $service->exists)>{{ $service->exists ? 'Salvar alterações' : 'Cadastrar serviço' }}</button>
             <a class="btn btn-secondary" href="{{ route('panel.services.index') }}">Voltar sem salvar</a>
         </div>
     </form>

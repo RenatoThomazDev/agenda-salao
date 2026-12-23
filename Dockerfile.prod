@@ -1,0 +1,40 @@
+# Imagem de produção. O FrankenPHP serve o site e cuida do certificado HTTPS; a mesma imagem roda a fila e o agendador.
+FROM composer:2 AS dependencias
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress --ignore-platform-req=ext-pcntl
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --no-scripts
+
+FROM node:22-alpine AS telas
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+FROM dunglas/frankenphp:1-php8.4-alpine
+# pcntl: deixa o worker da fila encerrar o job atual antes de parar.
+RUN install-php-extensions pcntl \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+WORKDIR /app
+COPY --from=dependencias /app ./
+COPY --from=telas /app/public/build ./public/build
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint
+
+# Usuário comum. O Docker já deixa ele abrir as portas 80 e 443, e a permissão especial que vem no frankenphp impede o
+# programa de iniciar em hospedagens mais restritas. As pastas nascem aqui com o dono certo, e os volumes herdam isso.
+RUN chmod +x /usr/local/bin/entrypoint \
+    && adduser -D -u 1000 agenda \
+    && setcap -r /usr/local/bin/frankenphp \
+    && mkdir -p /dados storage/logs storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && php artisan package:discover \
+    && chown -R agenda:agenda /dados /data /config storage bootstrap/cache
+
+USER agenda
+# Os arquivos de build/ têm o conteúdo no nome: o navegador pode guardar para sempre.
+ENV CADDY_SERVER_EXTRA_DIRECTIVES="header /build/* Cache-Control \"public, max-age=31536000, immutable\""
+ENTRYPOINT ["entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
