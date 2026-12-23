@@ -1,0 +1,273 @@
+@import 'tailwindcss';
+
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* Studio Lume: fundo rosado claro, tinta ameixa e um amarelo usado só no que foi escolhido. As cores são variáveis para
+   o tema escuro trocar tudo de uma vez, e o @theme as transforma em classes (bg-surface, text-ink-2, border-line). */
+:root {
+    color-scheme: light;
+    --bg: #f8f4f6;
+    --surface: #ffffff;
+    --line: #e6dce2;
+    --line-2: #8f7a86;
+    --ink: #2a1a26;
+    --ink-2: #5e4a57;
+    --brand: #7a2e5c;
+    --brand-2: #62244a;
+    --on-brand: #ffffff;
+    --mark: #f2c14e;
+    --mark-soft: #fcefc9;
+    --ok: #1f6b4a;
+    --ok-soft: #e7f4ec;
+    --err: #b3261e;
+    --err-soft: #fbeae9;
+    --bar: #2a1a26;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #140d12;
+    --surface: #1e141b;
+    --line: #3a2b35;
+    --line-2: #8a7482;
+    --ink: #f3e9ef;
+    --ink-2: #c2b0bb;
+    --brand: #e59ac6;
+    --brand-2: #f0b6d7;
+    --on-brand: #2a0e1f;
+    --mark-soft: #3a2a12;
+    --ok: #6fd49b;
+    --ok-soft: #14301f;
+    --err: #ff8a80;
+    --err-soft: #3a1715;
+    --bar: #0b070a;
+}
+
+@theme inline {
+    --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-line: var(--line);
+    --color-line-2: var(--line-2);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-brand: var(--brand);
+    --color-brand-2: var(--brand-2);
+    --color-on-brand: var(--on-brand);
+    --color-mark: var(--mark);
+    --color-mark-soft: var(--mark-soft);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-err: var(--err);
+    --color-err-soft: var(--err-soft);
+    --color-bar: var(--bar);
+}
+
+@layer base {
+    body {
+        @apply bg-bg text-ink font-sans leading-relaxed antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    legend {
+        @apply font-display leading-tight font-bold tracking-tight;
+    }
+
+    :focus-visible {
+        @apply outline-brand rounded-md outline-3 outline-offset-3;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .wrap {
+        width: min(100% - 2.5rem, 70rem);
+        margin-inline: auto;
+    }
+
+    .btn {
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-5 py-3 leading-none font-semibold no-underline;
+    }
+
+    .btn-primary {
+        @apply bg-brand text-on-brand hover:bg-brand-2;
+    }
+
+    .btn-secondary {
+        @apply border-line-2 text-ink hover:border-brand hover:text-brand;
+    }
+
+    .btn-danger {
+        @apply border-err text-err hover:bg-err-soft;
+    }
+
+    .card,
+    .ticket {
+        @apply bg-surface border-line rounded-2xl border p-6;
+    }
+
+    /* A comanda: a ficha de papel do salão, com a tarja amarela em cima. */
+    .ticket {
+        @apply relative;
+    }
+
+    .ticket::before {
+        content: '';
+        @apply bg-mark absolute inset-x-6 -top-px h-1.5 rounded-b-md;
+    }
+
+    /* Campo de marcar escondido por cima do bloco: a área toda clica, e o teclado continua funcionando. */
+    .option {
+        @apply bg-surface border-line hover:border-line-2 relative flex cursor-pointer rounded-xl border-[1.5px] transition-colors;
+    }
+
+    .option input {
+        @apply absolute inset-0 cursor-pointer opacity-0;
+    }
+
+    .option:has(input:focus-visible) {
+        @apply outline-brand outline-3 outline-offset-2;
+    }
+
+    .option:has(input:disabled) {
+        @apply cursor-not-allowed opacity-45;
+    }
+
+    .option-service:has(input:checked) {
+        @apply border-brand bg-mark-soft;
+    }
+
+    .option-chip {
+        @apply min-h-11 min-w-18 flex-col items-center justify-center px-3.5 py-2 text-center leading-tight font-medium;
+    }
+
+    .nav-link {
+        @apply text-ink-2 hover:text-ink aria-[current=page]:bg-mark-soft aria-[current=page]:text-ink inline-flex min-h-11 items-center rounded-full px-3 font-semibold sm:px-4;
+    }
+
+    .toast {
+        @apply fixed inset-x-5 bottom-5 z-10 flex items-center justify-between gap-4 rounded-lg border-l-4 px-4 py-3 shadow-lg sm:left-auto sm:max-w-md;
+    }
+
+    .week-day {
+        @apply bg-surface border-line hover:border-line-2 relative flex min-h-16 flex-col items-center justify-center rounded-xl border-[1.5px] px-1 py-2 leading-tight;
+    }
+
+    .week-day[aria-current='date'] {
+        @apply border-brand bg-brand text-on-brand;
+    }
+
+    .week-pending {
+        @apply bg-mark absolute -top-2 -right-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold text-[#2a1a26];
+    }
+
+    /* Agenda do dia: --minute é a altura de um minuto, e cada item diz onde começa (--from) e termina (--to). Com
+       1.6px, o serviço mais curto (30 min) tem 48px: cabem duas linhas e dá para tocar. */
+    .agenda {
+        --minute: 1.6px;
+        @apply grid grid-cols-[3.25rem_1fr] gap-x-2 lg:grid-cols-[3.25rem_repeat(var(--columns),minmax(0,1fr))];
+    }
+
+    .agenda-hours,
+    .agenda-track {
+        height: calc(var(--length) * var(--minute));
+        @apply relative;
+    }
+
+    .agenda-hours {
+        @apply text-ink-2 text-sm lg:mt-9;
+    }
+
+    .agenda-hours span {
+        top: calc(var(--from) * var(--minute));
+        @apply absolute right-1 -translate-y-1/2 tabular-nums first:translate-y-0;
+    }
+
+    .agenda-column h2 {
+        @apply lg:h-9;
+    }
+
+    .agenda-track {
+        @apply overflow-hidden rounded-xl bg-[color-mix(in_srgb,var(--ink)_7%,var(--bg))];
+    }
+
+    /* Expediente: claro, com uma linha por hora. O que sobra em volta fica apagado. */
+    .agenda-open {
+        background-image: linear-gradient(var(--line) 1px, transparent 1px);
+        background-size: 100% calc(60 * var(--minute));
+        @apply bg-surface absolute inset-x-0;
+    }
+
+    .agenda-open,
+    .agenda-item {
+        top: calc(var(--from) * var(--minute));
+        height: calc((var(--to) - var(--from)) * var(--minute));
+    }
+
+    .agenda-item {
+        @apply absolute inset-x-1 rounded-lg p-1;
+    }
+
+    .agenda-block {
+        @apply absolute inset-0.5 flex cursor-pointer flex-col items-stretch justify-start overflow-hidden rounded-lg px-2.5 py-1 text-left text-sm leading-tight hover:brightness-95;
+    }
+
+    .agenda-now {
+        top: calc(var(--from) * var(--minute));
+        @apply bg-err absolute inset-x-0 h-0.5;
+    }
+
+    .time-off {
+        background-image: repeating-linear-gradient(135deg, var(--line-2) 0 1px, transparent 1px 8px);
+    }
+
+    .status {
+        @apply border-l-4;
+    }
+
+    .status-pending {
+        @apply bg-mark-soft border-mark;
+    }
+
+    .status-confirmed {
+        @apply border-brand bg-[color-mix(in_srgb,var(--brand)_22%,var(--surface))];
+    }
+
+    .status-completed {
+        @apply bg-ok-soft border-ok;
+    }
+
+    .status-no_show {
+        @apply bg-err-soft border-err;
+    }
+
+    .option-chip[aria-pressed='true'],
+    .option-chip:has(input:checked) {
+        @apply border-brand bg-brand text-on-brand;
+    }
+
+    .field {
+        @apply bg-surface border-line-2 text-ink aria-invalid:border-err min-h-12 w-full max-w-sm rounded-xl border-[1.5px] px-3.5 py-2.5;
+    }
+
+    .error {
+        @apply text-err mt-1.5 text-sm;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

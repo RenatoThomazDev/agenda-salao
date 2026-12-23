@@ -1,0 +1,27 @@
+name: agenda-salao
+
+# user: os arquivos criados no container ficam com o dono da máquina (1000 é o padrão no Linux).
+x-base: &base
+  image: agenda-salao
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  volumes:
+    - .:/app
+
+services:
+  app:
+    <<: *base
+    build: .
+    ports:
+      - "${APP_PORT:-8020}:8000"
+
+  fila:
+    <<: *base
+    command: php artisan queue:work --tries=3
+    depends_on: [app]
+    restart: unless-stopped
+
+  agendador:
+    <<: *base
+    command: php artisan schedule:work
+    depends_on: [app]
+    restart: unless-stopped

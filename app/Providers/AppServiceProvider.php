@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Providers;
+
+use App\Contracts\MessageChannel;
+use App\Services\SimulatedChannel;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /** @var array<class-string, class-string> */
+    public array $bindings = [MessageChannel::class => SimulatedChannel::class];
+
+    public function boot(): void
+    {
+        // Limites com nome têm contagem própria. Com "throttle:10,1" direto na rota, o Laravel soma tudo do mesmo IP,
+        // e quem olhasse 10 horários ficaria sem poder marcar.
+        RateLimiter::for('slots', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('changes', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+    }
+}
