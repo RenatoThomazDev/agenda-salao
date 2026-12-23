@@ -64,7 +64,7 @@ Ao gravar, a checagem é refeita dentro de uma transação com trava, para duas 
 
 ## Etapas
 
-As etapas 1 a 6 estão prontas. Falta a 7.
+As 7 etapas estão prontas.
 
 1. Projeto Laravel com Docker, tabelas e dados fictícios.
 2. Cálculo de horários livres, com testes (a parte mais importante).

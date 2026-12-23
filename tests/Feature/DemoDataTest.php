@@ -110,6 +110,14 @@ it('gera endereços https atrás de outro servidor só quando confia nele', func
         ->assertRedirect("{$scheme}://agenda.test/painel/entrar");
 })->with([['*', 'https'], [null, 'http']]);
 
+it('conta o limite de pedidos por visitante só com o cabeçalho configurado', function (?string $header, int $remaining) {
+    config(['trustedproxy.ip_header' => $header]);
+    $this->get(route('booking.slots'), ['CF-Connecting-IP' => '203.0.113.1']);
+
+    $this->get(route('booking.slots'), ['CF-Connecting-IP' => '203.0.113.2'])
+        ->assertHeader('X-RateLimit-Remaining', $remaining);
+})->with([['CF-Connecting-IP', 119], [null, 118]]);
+
 it('explica em português o link que não existe mais', function () {
     $this->withoutVite();
     $this->get('/agendamento/'.str_repeat('x', 40))->assertNotFound()->assertSee('Página não encontrada');

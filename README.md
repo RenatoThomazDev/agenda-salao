@@ -4,6 +4,8 @@
 
 Agendamento online para salão de beleza, em Laravel 12. A cliente escolhe os serviços e vê só os horários que cabem de verdade. O salão confirma os pedidos, cuida da equipe e das folgas, e os lembretes saem sozinhos na véspera.
 
+**[Abrir a demonstração](https://agenda.renatothomaz.dev.br)** ou ir direto ao [painel do salão](https://agenda.renatothomaz.dev.br/painel), com o login já preenchido. A primeira abertura pode levar cerca de 1 minuto, porque a hospedagem gratuita desliga quando ninguém está usando. Os dados são recriados pelo menos uma vez por hora.
+
 ![A cliente escolhe corte e manicure, um dia, um horário livre e envia o pedido](docs/marcar.gif)
 
 Projeto pessoal. O Studio Lume é um salão fictício, e todos os nomes e telefones são inventados.

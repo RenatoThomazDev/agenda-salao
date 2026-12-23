@@ -21,6 +21,9 @@ services:
         value: https://agenda.renatothomaz.dev.br
       - key: TRUSTED_PROXIES
         value: "*"
+      # Quem atende na frente do Render é a Cloudflare, que sempre escreve este cabeçalho com o IP de quem visita.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
       - key: DEMO_MODE
         value: "true"
       - key: APP_NAME
